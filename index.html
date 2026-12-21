@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F&N STORE | Elektronik, Hediyelik, Takı & Ev Eşyaları</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #111827;
+      --accent: #16a34a;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    /* Üst Menü */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: var(--primary); }
+    .logo span { color: #d97706; }
+    .cart-btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .cart-count {
+      background: #ef4444; color: #fff; border-radius: 999px;
+      padding: 2px 7px; font-size: 12px;
+    }
+
+    /* Arama ve Kategoriler */
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .search-box {
+      width: 100%; padding: 12px 16px; border: 1px solid var(--border);
+      border-radius: 12px; font-size: 15px; margin-bottom: 16px; background: #fff;
+    }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .cat-btn {
+      background: #fff; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Ürün Kartları */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card img {
+      width: 100%; height: 200px; object-fit: cover; background: #f3f4f6;
+    }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .card-cat { font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; flex: 1; }
+    .card-price { font-size: 17px; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+    .add-btn {
+      width: 100%; padding: 10px; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .add-btn:hover { opacity: 0.9; }
+    .add-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* Sepet Penceresi */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 200; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 500px; max-height: 85vh;
+      border-radius: 20px 20px 0 0; padding: 20px; display: flex; flex-direction: column;
+    }
+    @media (min-width: 600px) {
+      .modal-bg { align-items: center; }
+      .modal { border-radius: 16px; }
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; }
+    .cart-items { overflow-y: auto; flex: 1; margin-bottom: 14px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #f3f4f6; gap: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border: 1px solid var(--border);
+      background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold;
+    }
+    .total-row {
+      display: flex; justify-content: space-between; font-size: 18px;
+      font-weight: 800; padding: 12px 0; border-top: 1px solid var(--border);
+    }
+    .whatsapp-btn {
+      width: 100%; padding: 14px; background: var(--accent); color: #fff;
+      border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .customer-input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 10px;
+    }
+    .empty-msg { text-align: center; color: var(--muted); padding: 30px 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">F&N <span>STORE</span></div>
+  <button class="cart-btn" onclick="openCart()">
+    🛒 Sepetim <span class="cart-count" id="cartCount">0</span>
+  </button>
+</header>
+
+<div class="container">
+  <input type="text" class="search-box" id="searchInput" placeholder="Ürün ara... (örn: kulaklık, kolye, kupa)" oninput="renderProducts()" />
+
+  <div class="categories" id="categoryBar">
+    <button class="cat-btn active" onclick="setCategory('Tümü', this)">Tümü</button>
+    <button class="cat-btn" onclick="setCategory('Elektronik', this)">Elektronik</button>
+    <button class="cat-btn" onclick="setCategory('Hediyelik', this)">Hediyelik</button>
+    <button class="cat-btn" onclick="setCategory('Takı', this)">Takı</button>
+    <button class="cat-btn" onclick="setCategory('Ev Eşyaları', this)">Ev Eşyaları</button>
+  </div>
+
+  <div class="grid" id="productGrid"></div>
+</div>
+
+<!-- Sepet Penceresi -->
+<div class="modal-bg" id="cartModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Sipariş Sepetim</h3>
+      <button class="close-btn" onclick="closeCart()">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <input type="text" id="custName" class="customer-input" placeholder="Adınız Soyadınız (İsteğe bağlı)" />
+    <input type="text" id="custNote" class="customer-input" placeholder="Adres veya sipariş notu (İsteğe bağlı)" />
+    <div class="total-row">
+      <span>Toplam:</span>
+      <span id="cartTotal">0 ₺</span>
+    </div>
+    <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">
+      📲 WhatsApp'tan Sipariş Ver
+    </button>
+  </div>
+</div>
+
+<script>
+  // --- AYARLAR ---
+  const WHATSAPP_NUMBER = "905530181243";
+
+  // İleride Google E-Tablolar CSV linkini buraya yapıştırırsan ürünler otomatik tablodan gelir!
+  const GOOGLE_SHEET_CSV_URL = "";
+
+  // Örnek Başlangıç Ürünleri (Tablo bağlayana kadar sitede görünecek)
+  let products = [
+    { id: "1", urun_adi: "Kablosuz Bluetooth Kulaklık", fiyat: 450, kategori: "Elektronik", foto_linki: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&q=80", stok: "Var" },
+    { id: "2", urun_adi: "Minimalist Altın Kaplama Kolye", fiyat: 220, kategori: "Takı", foto_linki: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&q=80", stok: "Var" },
+    { id: "3", urun_adi: "Kişiye Özel Hediyelik Kupa", fiyat: 180, kategori: "Hediyelik", foto_linki: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=500&q=80", stok: "Var" },
+    { id: "4", urun_adi: "Dekoratif LED Masa Lambası", fiyat: 350, kategori: "Ev Eşyaları", foto_linki: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&q=80", stok: "Var" }
+  ];
+
+  let activeCategory = "Tümü";
+  let cart = [];
+
+  // Google E-Tablolar CSV Okuyucu
+  async function loadFromSheet() {
+    if (!GOOGLE_SHEET_CSV_URL) { renderProducts(); return; }
+    try {
+      const res = await fetch(GOOGLE_SHEET_CSV_URL);
+      const text = await res.text();
+      const rows = text.split("\n").slice(1).filter(r => r.trim() !== "");
+      const parsed = rows.map((row, idx) => {
+        const cols = row.split(",");
+        return {
+          id: String(idx + 1),
+          urun_adi: (cols[0] || "").trim(),
+          fiyat: parseFloat((cols[1] || "0").replace(/[^0-9.]/g, "")) || 0,
+          kategori: (cols[2] || "").trim(),
+          foto_linki: (cols[3] || "").trim(),
+          stok: (cols[4] || "Var").trim()
+        };
+      }).filter(p => p.urun_adi);
+      if (parsed.length > 0) products = parsed;
+    } catch (e) {
+      console.error("Tablo yüklenemedi:", e);
+    }
+    renderProducts();
+  }
+
+  function setCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const grid = document.getElementById("productGrid");
+    const filtered = products.filter(p => {
+      const matchCat = activeCategory === "Tümü" || p.kategori.toLowerCase() === activeCategory.toLowerCase();
+      const matchSearch = p.urun_adi.toLowerCase().includes(query) || p.kategori.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1;">Bu kategoride veya aramada ürün bulunamadı.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const inStock = p.stok.toLowerCase() !== "yok" && p.stok !== "0";
+      return `
+        <div class="card">
+          <img src="${p.foto_linki || 'https://via.placeholder.com/400x300?text=F%26N+STORE'}" alt="${p.urun_adi}" />
+          <div class="card-body">
+            <div class="card-cat">${p.kategori}</div>
+            <div class="card-title">${p.urun_adi}</div>
+            <div class="card-price">${p.fiyat.toLocaleString("tr-TR")} ₺</div>
+            <button class="add-btn" ${inStock ? "" : "disabled"} onclick="addToCart('${p.id}')">
+              ${inStock ? "Sepete Ekle" : "Tükendi"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addToCart(id) {
+    const prod = products.find(p => p.id === id);
+    if (!prod) return;
+    const existing = cart.find(item => item.id === id);
+    if (existing) existing.qty += 1;
+    else cart.push({ ...prod, qty: 1 });
+    updateCartUI();
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const count = cart.reduce((sum, i) => sum + i.qty, 0);
+    document.getElementById("cartCount").textContent = count;
+
+    const list = document.getElementById("cartItems");
+    if (cart.length === 0) {
+      list.innerHTML = `<div class="empty-msg">Sepetiniz şu an boş.</div>`;
+      document.getElementById("cartTotal").textContent = "0 ₺";
+      return;
+    }
+
+    let total = 0;
+    list.innerHTML = cart.map(item => {
+      const sub = item.fiyat * item.qty;
+      total += sub;
+      return `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:14px;">${item.urun_adi}</div>
+            <div style="color:#6b7280; font-size:13px;">${item.fiyat.toLocaleString("tr-TR")} ₺ × ${item.qty} = <b>${sub.toLocaleString("tr-TR")} ₺</b></div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    document.getElementById("cartTotal").textContent = total.toLocaleString("tr-TR") + " ₺";
+  }
+
+  function openCart() { document.getElementById("cartModal").classList.add("open"); }
+  function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
+
+  function sendWhatsAppOrder() {
+    if (cart.length === 0) { alert("Lütfen önce sepete ürün ekleyin."); return; }
+    const name = document.getElementById("custName").value.trim();
+    const note = document.getElementById("custNote").value.trim();
+
+    let msg = "Merhaba *F&N STORE*, web sitenizden sipariş vermek istiyorum:\n\n";
+    let total = 0;
+    cart.forEach(item => {
+      const sub = item.fiyat * item.qty;
+      total += sub;
+      msg += `• ${item.urun_adi} (${item.qty} adet) - ${sub.toLocaleString("tr-TR")} ₺\n`;
+    });
+    msg += `\n*Toplam Tutar:* ${total.toLocaleString("tr-TR")} ₺`;
+    if (name) msg += `\n*Ad Soyad:* ${name}`;
+    if (note) msg += `\n*Not / Adres:* ${note}`;
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  loadFromSheet();
+</script>
+</body>
+</html>
